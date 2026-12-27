@@ -1,0 +1,22 @@
+name: adsense-meta
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  add:
+    if: "!contains(github.event.head_commit.message, '[skip-meta]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: add adsense meta to index.html
+        run: |
+          set -e
+          if grep -q 'google-adsense-account' index.html; then echo "already present"; exit 0; fi
+          sed -i '0,/<head>/s//<head>\n<meta name="google-adsense-account" content="ca-pub-1117863644994792">/' index.html
+          git config user.name "mk-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html
+          git commit -m "add adsense site meta [skip-meta]" || echo "nothing to commit"
+          git push
